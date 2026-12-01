@@ -310,6 +310,7 @@
     <div class="notes-toolbar">
       <div class="lbl" style="margin-bottom:0;">NOTES</div>
       <div class="notes-actions">
+        <button class="sort-btn" id="resetNotesBtn">↺ Reset all</button>
         <button class="sort-btn" id="hideDoneBtn">Hide done</button>
         <button class="sort-btn" id="undoDeleteBtn" disabled>↩ Undo delete</button>
         <button class="sort-btn" id="checkAllBtn">☑ Select all</button>
@@ -1190,6 +1191,14 @@ document.getElementById('sortLocationStraightBtn').addEventListener('click', ()=
 document.getElementById('sortLocationNumBtn').addEventListener('click', ()=> sortByLocation(false, true));
 document.getElementById('undoDeleteBtn').addEventListener('click', undoLastDelete);
 document.getElementById('checkAllBtn').addEventListener('click', ()=> setAllNotesSelected(true));
+document.getElementById('resetNotesBtn').addEventListener('click', ()=>{
+  const n = state.notes.filter(r=>r.checked || r.selected).length;
+  if(n === 0){ alert('Nothing to reset.'); return; }
+  if(!confirm('Reset all notes to not done and unselected? Names and locations stay.')) return;
+  state.notes.forEach(r=>{ r.checked = false; r.selected = false; });
+  renderNotesGrid();
+  saveState();
+});
 document.getElementById('hideDoneBtn').addEventListener('click', ()=>{
   hideDone = !hideDone;
   try{ localStorage.setItem(HIDE_DONE_KEY, hideDone ? '1' : '0'); }catch(e){}
