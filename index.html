@@ -1130,15 +1130,30 @@ function exportData(){
     state,
     calState
   };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = currentFileName;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=> URL.revokeObjectURL(url), 1000);
+  const text = JSON.stringify(payload, null, 2);
+  const blob = new Blob([text], {type:'application/json'});
+  function downloadFallback(){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = currentFileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=> URL.revokeObjectURL(url), 10000);
+  }
+  // On iPhone/iPad, open the Apple share sheet so "Save to Files" is offered
+  try{
+    const file = new File([blob], currentFileName, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      navigator.share({files:[file]}).catch(err=>{
+        if(err && err.name === 'AbortError') return; // user closed the sheet
+        downloadFallback();
+      });
+      return;
+    }
+  }catch(e){}
+  downloadFallback();
 }
 
 function importDataFromFile(file){
