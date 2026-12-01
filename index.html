@@ -205,15 +205,16 @@
     font-size:11.5px;font-weight:600;padding:6px 12px;border-radius:20px;}
   .sort-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
   .sort-btn:disabled{opacity:.35;}
-  .notes-headers{display:grid;grid-template-columns:20px 24px 1fr 1fr 30px 30px;gap:8px;padding:0 2px 6px;}
+  .notes-headers{display:grid;grid-template-columns:20px 24px 1fr 1fr 44px 30px 30px;gap:8px;padding:0 2px 6px;}
   .notes-headers span{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#5b6167;text-transform:uppercase;}
   .notes-rows{display:flex;flex-direction:column;gap:8px;}
-  .notes-row{display:grid;grid-template-columns:20px 24px 1fr 1fr 30px 30px;gap:8px;align-items:center;}
+  .notes-row{display:grid;grid-template-columns:20px 24px 1fr 1fr 44px 30px 30px;gap:8px;align-items:center;}
   .notes-row .row-num{font-size:11px;color:var(--text-dim);text-align:center;font-weight:600;}
   .notes-row.spacer{background:transparent;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
     padding:6px 0;}
   .notes-row input[type="checkbox"]{width:20px;height:20px;accent-color:var(--accent);}
   #notesRows.hide-done .notes-row.checked{display:none;}
+  .type-input{min-width:0;text-transform:uppercase;text-align:center;padding-left:2px !important;padding-right:2px !important;}
   .notes-row.checked input[type="text"]{color:var(--text-dim);text-decoration:line-through;
     text-decoration-color:var(--text-dim);}
   .notes-row input[type="text"]{width:100%;background:var(--surface);border:1px solid var(--line);
@@ -320,7 +321,7 @@
         <button class="sort-btn" id="sortLocationNumBtn">Sort by Number (A-D, D-A)</button>
       </div>
     </div>
-    <div class="notes-headers"><span>#</span><span></span><span>Name</span><span>Location</span><span></span><span></span></div>
+    <div class="notes-headers"><span>#</span><span></span><span>Name</span><span>Location</span><span>Type</span><span></span><span></span></div>
     <div class="notes-rows" id="notesRows"></div>
     <button class="add-row-btn" id="addNoteRowBtn">+ Add row</button>
     <button class="move-to-log-btn" id="moveToLogBtn">→ Move selected to Time Sheet</button>
@@ -914,6 +915,7 @@ function renderNotesGrid(){
       <input type="checkbox" class="select-input" title="Select to move" ${row.selected ? 'checked' : ''}>
       <input type="text" class="name-input" placeholder="e.g. AHU-3" value="${row.name || ''}" title="${isDup ? 'Duplicate name — appears more than once' : ''}">
       <input type="text" class="loc-input" placeholder="e.g. Building 4" value="${row.location || ''}">
+      <input type="text" class="type-input" placeholder="NF" maxlength="4" value="${row.type || ''}">
       <button class="complete-btn ${row.checked ? 'on' : ''}" title="Mark complete">✓</button>
       <button class="del-btn" title="Delete">✕</button>
     `;
@@ -926,6 +928,10 @@ function renderNotesGrid(){
       el.classList.toggle('spacer', !e.target.value.trim() && !state.notes[i].location.trim());
       updateDuplicateHighlights();
       updateNotesCount();
+      saveState();
+    });
+    el.querySelector('.type-input').addEventListener('input', e=>{
+      state.notes[i].type = e.target.value;
       saveState();
     });
     el.querySelector('.loc-input').addEventListener('input', e=>{
